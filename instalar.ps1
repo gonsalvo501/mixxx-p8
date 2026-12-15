@@ -230,10 +230,10 @@ if ($p8Device) {
     Write-Host "  -> La mesa no está conectada en este momento (Windows 10/11 la reconocerá automáticamente al conectarla por USB)." -ForegroundColor Yellow
 }
 
-# Iniciar Mixxx
+# Iniciar Mixxx sin volcar logs internos en la consola de PowerShell
 if ($mixxxExe -and (Test-Path $mixxxExe)) {
     Write-Host "`nIniciando Mixxx..." -ForegroundColor Cyan
-    Start-Process -FilePath $mixxxExe
+    Start-Process -FilePath $mixxxExe -RedirectStandardOutput "NUL" -RedirectStandardError "NUL"
 }
 
 Show-InfoDialog `
