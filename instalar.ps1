@@ -3,19 +3,26 @@
 )
 
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 function Show-ConfirmDialog {
     param([string]$Message, [string]$Title)
     try {
         Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
-        $result = [System.Windows.Forms.MessageBox]::Show(
-            $Message,
-            $Title,
-            [System.Windows.Forms.MessageBoxButtons]::YesNo,
-            [System.Windows.Forms.MessageBoxIcon]::Question
-        )
-        return ($result -eq [System.Windows.Forms.DialogResult]::Yes)
+        $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }
+        try {
+            $result = [System.Windows.Forms.MessageBox]::Show(
+                $owner,
+                $Message,
+                $Title,
+                [System.Windows.Forms.MessageBoxButtons]::YesNo,
+                [System.Windows.Forms.MessageBoxIcon]::Question
+            )
+            return ($result -eq [System.Windows.Forms.DialogResult]::Yes)
+        } finally {
+            $owner.Dispose()
+        }
     } catch {
         $ans = Read-Host "$Message [S/N]"
         return ($ans -match '^(s|si|sí|y|yes)$')
@@ -27,12 +34,18 @@ function Show-InfoDialog {
     Write-Host "`n$Message" -ForegroundColor Green
     try {
         Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
-        [System.Windows.Forms.MessageBox]::Show(
-            $Message,
-            $Title,
-            [System.Windows.Forms.MessageBoxButtons]::OK,
-            [System.Windows.Forms.MessageBoxIcon]::Information
-        ) | Out-Null
+        $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }
+        try {
+            [System.Windows.Forms.MessageBox]::Show(
+                $owner,
+                $Message,
+                $Title,
+                [System.Windows.Forms.MessageBoxButtons]::OK,
+                [System.Windows.Forms.MessageBoxIcon]::Information
+            ) | Out-Null
+        } finally {
+            $owner.Dispose()
+        }
     } catch { }
 }
 
@@ -41,12 +54,18 @@ function Show-ErrorDialog {
     Write-Host "`nERROR: $Message" -ForegroundColor Red
     try {
         Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
-        [System.Windows.Forms.MessageBox]::Show(
-            $Message,
-            $Title,
-            [System.Windows.Forms.MessageBoxButtons]::OK,
-            [System.Windows.Forms.MessageBoxIcon]::Error
-        ) | Out-Null
+        $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }
+        try {
+            [System.Windows.Forms.MessageBox]::Show(
+                $owner,
+                $Message,
+                $Title,
+                [System.Windows.Forms.MessageBoxButtons]::OK,
+                [System.Windows.Forms.MessageBoxIcon]::Error
+            ) | Out-Null
+        } finally {
+            $owner.Dispose()
+        }
     } catch { }
 }
 
@@ -87,7 +106,7 @@ if (-not $mixxxExe) {
     Write-Host "Mixxx no está instalado. Instalando automáticamente con winget..." -ForegroundColor Yellow
     $winget = Get-Command winget -ErrorAction SilentlyContinue
     if ($winget) {
-        & winget install --id Mixxx.Mixxx --exact --accept-package-agreements --accept-source-agreements --silent
+        & winget install --id Mixxx.Mixxx --exact --accept-package-agreements --accept-source-agreements --disable-interactivity --silent
         if ($LASTEXITCODE -ne 0) {
             Show-ErrorDialog -Title "Error al instalar Mixxx" -Message "No se pudo instalar Mixxx automáticamente con winget (código $LASTEXITCODE). Descárgalo manualmente desde https://mixxx.org/download/ y vuelve a ejecutar este instalador."
             Start-Process "https://mixxx.org/download/"
@@ -128,7 +147,7 @@ foreach ($file in $mappingFiles) {
         Write-Host "  -> Copiado: $file" -ForegroundColor Green
     } else {
         $url = "$rawBaseUrl/$([Uri]::EscapeDataString($file))"
-        Invoke-WebRequest -Uri $url -OutFile $dst -UseBasicParsing
+        Invoke-WebRequest -Uri $url -OutFile $dst -UseBasicParsing -TimeoutSec 30
         Write-Host "  -> Descargado desde GitHub: $file" -ForegroundColor Green
     }
 }
