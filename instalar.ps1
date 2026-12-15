@@ -5,6 +5,7 @@
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 function Show-ConfirmDialog {
     param([string]$Message, [string]$Title)
@@ -69,32 +70,59 @@ function Show-ErrorDialog {
     } catch { }
 }
 
-Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host "==================================================================" -ForegroundColor Cyan
 Write-Host " Instalador Automático: Mixxx + Hercules DJControl Instinct P8" -ForegroundColor Cyan
-Write-Host "============================================================" -ForegroundColor Cyan
+Write-Host "==================================================================" -ForegroundColor Cyan
 
 if (-not $AutoYes) {
     $confirmed = Show-ConfirmDialog `
         -Title "Instalador Hercules DJControl Instinct P8" `
-        -Message "¿Deseas instalar y configurar automáticamente Mixxx con los controladores y el mapeo para tu Hercules DJControl Instinct P8?"
+        -Message "¿Deseas comprobar e instalar automáticamente todo lo necesario (dependencias, Mixxx, mapeo MIDI y configuración) para tu Hercules DJControl Instinct P8?"
     if (-not $confirmed) {
         Write-Host "Instalación cancelada por el usuario." -ForegroundColor Yellow
         exit 0
     }
 }
 
-# 1. Cerrar Mixxx si está abierto para evitar sobrescribir configuración
+$winget = Get-Command winget -ErrorAction SilentlyContinue
+
+# 1. Cerrar Mixxx si está abierto
 $mixxxProc = Get-Process -Name "mixxx" -ErrorAction SilentlyContinue
 if ($mixxxProc) {
-    Write-Host "[1/5] Cerrando Mixxx para aplicar la configuración..." -ForegroundColor Yellow
+    Write-Host "[1/6] Cerrando Mixxx para aplicar la configuración..." -ForegroundColor Yellow
     $mixxxProc | Stop-Process -Force
     Start-Sleep -Seconds 2
 } else {
-    Write-Host "[1/5] Verificando procesos en ejecución... OK" -ForegroundColor Gray
+    Write-Host "[1/6] Procesos de Mixxx en ejecución... OK (cerrado)" -ForegroundColor Gray
 }
 
-# 2. Comprobar / Instalar Mixxx
-Write-Host "[2/5] Verificando instalación de Mixxx..." -ForegroundColor Cyan
+# 2. Comprobar / Instalar Visual C++ Redistributable x64 (requerido por Mixxx)
+Write-Host "[2/6] Comprobando Microsoft Visual C++ Redistributable (x64)..." -ForegroundColor Cyan
+$vcInstalled = (Test-Path "$env:SystemRoot\System32\vcruntime140.dll") -and (Test-Path "$env:SystemRoot\System32\msvcp140.dll")
+if ($vcInstalled) {
+    Write-Host "  -> [OK] Visual C++ Redistributable x64 ya instalado." -ForegroundColor Green
+} else {
+    Write-Host "  -> No detectado. Instalando Visual C++ Redistributable x64..." -ForegroundColor Yellow
+    $vcDone = $false
+    if ($winget) {
+        & winget install --id Microsoft.VCRedist.2015+.x64 --exact --accept-package-agreements --accept-source-agreements --disable-interactivity --silent
+        if ($LASTEXITCODE -eq 0) { $vcDone = $true }
+    }
+    if (-not $vcDone) {
+        $vcExe = Join-Path $env:TEMP "vc_redist.x64.exe"
+        Invoke-WebRequest -Uri "https://aka.ms/vs/17/release/vc_redist.x64.exe" -OutFile $vcExe -UseBasicParsing -TimeoutSec 60
+        $p = Start-Process -FilePath $vcExe -ArgumentList "/install /quiet /norestart" -Wait -PassThru
+        Remove-Item $vcExe -Force -ErrorAction SilentlyContinue
+        if ($p.ExitCode -ne 0 -and $p.ExitCode -ne 3010) {
+            Show-ErrorDialog -Title "Error en Visual C++" -Message "No se pudo instalar Visual C++ Redistributable x64 (código $($p.ExitCode))."
+            exit 1
+        }
+    }
+    Write-Host "  -> [INSTALADO] Visual C++ Redistributable x64." -ForegroundColor Green
+}
+
+# 3. Comprobar / Instalar Mixxx (winget o descarga directa MSI)
+Write-Host "[3/6] Comprobando instalación de Mixxx..." -ForegroundColor Cyan
 $mixxxPaths = @(
     "$env:ProgramFiles\Mixxx\mixxx.exe",
     "${env:ProgramFiles(x86)}\Mixxx\mixxx.exe",
@@ -102,28 +130,37 @@ $mixxxPaths = @(
 )
 $mixxxExe = $mixxxPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
 
-if (-not $mixxxExe) {
-    Write-Host "Mixxx no está instalado. Instalando automáticamente con winget..." -ForegroundColor Yellow
-    $winget = Get-Command winget -ErrorAction SilentlyContinue
+if ($mixxxExe) {
+    Write-Host "  -> [OK] Mixxx ya instalado en: $mixxxExe" -ForegroundColor Green
+} else {
+    Write-Host "  -> Mixxx no está instalado. Instalando automáticamente..." -ForegroundColor Yellow
+    $mixxxDone = $false
     if ($winget) {
         & winget install --id Mixxx.Mixxx --exact --accept-package-agreements --accept-source-agreements --disable-interactivity --silent
-        if ($LASTEXITCODE -ne 0) {
-            Show-ErrorDialog -Title "Error al instalar Mixxx" -Message "No se pudo instalar Mixxx automáticamente con winget (código $LASTEXITCODE). Descárgalo manualmente desde https://mixxx.org/download/ y vuelve a ejecutar este instalador."
+        if ($LASTEXITCODE -eq 0) { $mixxxDone = $true }
+    }
+    if (-not $mixxxDone) {
+        Write-Host "  -> Usando descarga directa oficial de Mixxx (MSI)..." -ForegroundColor Yellow
+        $msiPath = Join-Path $env:TEMP "mixxx-2.5.6-win64.msi"
+        Invoke-WebRequest -Uri "https://downloads.mixxx.org/releases/2.5.6/mixxx-2.5.6-win64.msi" -OutFile $msiPath -UseBasicParsing -TimeoutSec 180
+        $p = Start-Process -FilePath "msiexec.exe" -ArgumentList "/i `"$msiPath`" /qn /norestart" -Wait -PassThru
+        Remove-Item $msiPath -Force -ErrorAction SilentlyContinue
+        if ($p.ExitCode -ne 0 -and $p.ExitCode -ne 3010) {
+            Show-ErrorDialog -Title "Error al instalar Mixxx" -Message "No se pudo instalar Mixxx (código $($p.ExitCode)). Descárgalo desde https://mixxx.org/download/"
             Start-Process "https://mixxx.org/download/"
             exit 1
         }
-        $mixxxExe = $mixxxPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
-    } else {
-        Show-ErrorDialog -Title "winget no disponible" -Message "Mixxx no está instalado y winget no está disponible en este equipo. Se abrirá la página oficial de descarga; instálalo y vuelve a ejecutar este instalador."
-        Start-Process "https://mixxx.org/download/"
+    }
+    $mixxxExe = $mixxxPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $mixxxExe) {
+        Show-ErrorDialog -Title "Mixxx no encontrado" -Message "La instalación terminó pero no se encontró mixxx.exe."
         exit 1
     }
-} else {
-    Write-Host "Mixxx ya está instalado en: $mixxxExe" -ForegroundColor Green
+    Write-Host "  -> [INSTALADO] Mixxx en: $mixxxExe" -ForegroundColor Green
 }
 
-# 3. Instalar archivos del mapeo MIDI en %LOCALAPPDATA%\Mixxx\controllers
-Write-Host "[3/5] Instalando mapeo MIDI de Hercules DJControl Instinct P8..." -ForegroundColor Cyan
+# 4. Instalar y verificar mapeo MIDI en %LOCALAPPDATA%\Mixxx\controllers
+Write-Host "[4/6] Instalando y validando mapeo MIDI de Hercules DJControl Instinct P8..." -ForegroundColor Cyan
 $scriptDir = if ($PSScriptRoot) { $PSScriptRoot } elseif ($MyInvocation.MyCommand.Path) { Split-Path -Parent $MyInvocation.MyCommand.Path } else { "" }
 $sourceControllers = if ($scriptDir) { Join-Path $scriptDir "controllers" } else { "" }
 $mixxxUserDir = Join-Path $env:LOCALAPPDATA "Mixxx"
@@ -144,16 +181,30 @@ foreach ($file in $mappingFiles) {
     $src = if ($sourceControllers) { Join-Path $sourceControllers $file } else { "" }
     if ($src -and (Test-Path $src)) {
         Copy-Item -Path $src -Destination $dst -Force
-        Write-Host "  -> Copiado: $file" -ForegroundColor Green
+        Write-Host "  -> [COPIADO] $file" -ForegroundColor Green
     } else {
         $url = "$rawBaseUrl/$([Uri]::EscapeDataString($file))"
         Invoke-WebRequest -Uri $url -OutFile $dst -UseBasicParsing -TimeoutSec 30
-        Write-Host "  -> Descargado desde GitHub: $file" -ForegroundColor Green
+        Write-Host "  -> [DESCARGADO] $file" -ForegroundColor Green
+    }
+
+    if (-not (Test-Path $dst) -or (Get-Item $dst).Length -eq 0) {
+        Show-ErrorDialog -Title "Error en mapeo" -Message "El archivo $file está vacío o no se pudo guardar en $dst."
+        exit 1
     }
 }
 
-# 4. Pre-configurar mixxx.cfg para habilitar el controlador automáticamente
-Write-Host "[4/5] Configurando Mixxx (mixxx.cfg)..." -ForegroundColor Cyan
+try {
+    [xml]$xmlCheck = Get-Content (Join-Path $targetControllers "Hercules DJControl Instinct P8.midi.xml") -Encoding UTF8
+    $controlCount = $xmlCheck.MixxxControllerPreset.controller.controls.control.Count
+    Write-Host "  -> [OK] Mapeo XML verificado ($controlCount controles)." -ForegroundColor Green
+} catch {
+    Show-ErrorDialog -Title "XML inválido" -Message "El archivo de mapeo MIDI descargado está dañado: $_"
+    exit 1
+}
+
+# 5. Pre-configurar mixxx.cfg para habilitar el controlador automáticamente
+Write-Host "[5/6] Configurando mixxx.cfg..." -ForegroundColor Cyan
 $mixxxCfgPath = Join-Path $mixxxUserDir "mixxx.cfg"
 if (Test-Path $mixxxCfgPath) {
     Copy-Item -Path $mixxxCfgPath -Destination "$mixxxCfgPath.bak" -Force
@@ -216,18 +267,29 @@ if (-not $foundControllerSection) {
 }
 
 $newLines | Set-Content -Path $mixxxCfgPath -Encoding UTF8
-Write-Host "  -> Controlador pre-habilitado en mixxx.cfg" -ForegroundColor Green
+Write-Host "  -> [OK] Controlador pre-habilitado en mixxx.cfg" -ForegroundColor Green
 
-# 5. Verificar si la mesa Hercules está conectada en Windows
-Write-Host "[5/5] Comprobando dispositivo USB Hercules DJControl Instinct P8..." -ForegroundColor Cyan
+# 6. Comprobar mesa USB y drivers Hercules
+Write-Host "[6/6] Comprobando mesa USB y controladores de audio..." -ForegroundColor Cyan
 $p8Device = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object {
     $_.FriendlyName -match "Instinct P8" -or $_.FriendlyName -match "DJControl Instinct"
 }
+$herculesDriver = Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue | Where-Object {
+    $_.Manufacturer -match "Guillemot|Hercules" -or $_.DeviceName -match "Instinct P8"
+}
 
-if ($p8Device) {
-    Write-Host "  -> ¡Mesa detectada en Windows!: $($p8Device.FriendlyName -join ', ')" -ForegroundColor Green
+$deviceMsg = if ($p8Device) {
+    Write-Host "  -> [OK] Mesa detectada: $($p8Device.FriendlyName -join ', ')" -ForegroundColor Green
+    "Mesa detectada por USB: $($p8Device.FriendlyName -join ', ')"
 } else {
-    Write-Host "  -> La mesa no está conectada en este momento (Windows 10/11 la reconocerá automáticamente al conectarla por USB)." -ForegroundColor Yellow
+    Write-Host "  -> [AVISO] Mesa no conectada ahora (conéctala por USB al abrir Mixxx)." -ForegroundColor Yellow
+    "Mesa no conectada ahora (conéctala por USB cuando quieras usarla)."
+}
+
+if ($herculesDriver) {
+    Write-Host "  -> [OK] Driver Hercules/USB Audio detectado." -ForegroundColor Green
+} else {
+    Write-Host "  -> [INFO] Usando driver nativo USB Audio/MIDI de Windows 10/11 (funcional sin descargas extra)." -ForegroundColor Gray
 }
 
 # Iniciar Mixxx sin volcar logs internos en la consola de PowerShell
@@ -238,4 +300,4 @@ if ($mixxxExe -and (Test-Path $mixxxExe)) {
 
 Show-InfoDialog `
     -Title "Instalación completada" `
-    -Message "¡Todo listo! Mixxx y el mapeo de Hercules DJControl Instinct P8 se han instalado y configurado correctamente.`n`nSi aún no lo hiciste, conecta tu mesa por USB. En Preferencias > Hardware de sonido de Mixxx selecciona 'DJControl Instinct P8' (Canales 1-2 Master y 3-4 Auriculares)."
+    -Message "¡Todo listo!`n`n- Visual C++ Redistributable x64: OK`n- Mixxx: OK`n- Mapeo Hercules DJControl Instinct P8: OK ($controlCount controles)`n- $deviceMsg`n`nEn Mixxx > Preferencias > Hardware de sonido selecciona 'DJControl Instinct P8' (Canales 1-2 Master y 3-4 Auriculares)."
