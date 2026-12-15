@@ -1,0 +1,816 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MixxxControllerPreset mixxxVersion="2.1.0+" schemaVersion="1">
+  <info>
+    <name>Hercules DJControl Instinct P8</name>
+    <author>Auto-Installer Mapping (MIT)</author>
+    <description>Standard intuitive mapping for Hercules DJControl Instinct P8 in Mixxx</description>
+  </info>
+  <controller id="DJControl Instinct P8">
+    <scriptfiles>
+      <file functionprefix="DJControlInstinctP8" filename="Hercules-DJControl-Instinct-P8-scripts.js"/>
+    </scriptfiles>
+    <controls>
+      <!-- Deck A Transport -->
+      <control>
+        <group>[Channel1]</group>
+        <key>play</key>
+        <description>Play/Pause Deck A</description>
+        <status>0x90</status>
+        <midino>0x21</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>cue_default</key>
+        <description>Cue Deck A</description>
+        <status>0x90</status>
+        <midino>0x22</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>sync_enabled</key>
+        <description>Sync Deck A</description>
+        <status>0x90</status>
+        <midino>0x23</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>play_stutter</key>
+        <description>Play/Stutter Deck A (Shift+Play)</description>
+        <status>0x90</status>
+        <midino>0x24</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>start_stop</key>
+        <description>Jump to Start Deck A (Shift+Cue)</description>
+        <status>0x90</status>
+        <midino>0x25</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>rate_set_default</key>
+        <description>Pitch Reset Deck A (Shift+Sync)</description>
+        <status>0x90</status>
+        <midino>0x26</midino>
+        <options><normal/></options>
+      </control>
+
+      <!-- Deck B Transport -->
+      <control>
+        <group>[Channel2]</group>
+        <key>play</key>
+        <description>Play/Pause Deck B</description>
+        <status>0x90</status>
+        <midino>0x51</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>cue_default</key>
+        <description>Cue Deck B</description>
+        <status>0x90</status>
+        <midino>0x52</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>sync_enabled</key>
+        <description>Sync Deck B</description>
+        <status>0x90</status>
+        <midino>0x53</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>play_stutter</key>
+        <description>Play/Stutter Deck B (Shift+Play)</description>
+        <status>0x90</status>
+        <midino>0x54</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>start_stop</key>
+        <description>Jump to Start Deck B (Shift+Cue)</description>
+        <status>0x90</status>
+        <midino>0x55</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>rate_set_default</key>
+        <description>Pitch Reset Deck B (Shift+Sync)</description>
+        <status>0x90</status>
+        <midino>0x56</midino>
+        <options><normal/></options>
+      </control>
+
+      <!-- Load Tracks -->
+      <control>
+        <group>[Channel1]</group>
+        <key>LoadSelectedTrack</key>
+        <description>Load Selected Track to Deck A</description>
+        <status>0x90</status>
+        <midino>0x5F</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>LoadSelectedTrack</key>
+        <description>Load Selected Track to Deck B</description>
+        <status>0x90</status>
+        <midino>0x60</midino>
+        <options><normal/></options>
+      </control>
+
+      <!-- Library Browser & Scratch -->
+      <control>
+        <group>[Library]</group>
+        <key>DJControlInstinctP8.browserKnob</key>
+        <description>Browser Knob</description>
+        <status>0xB0</status>
+        <midino>0x38</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Library]</group>
+        <key>DJControlInstinctP8.browserKnobFast</key>
+        <description>Shift+Browser Knob</description>
+        <status>0xB0</status>
+        <midino>0x39</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Library]</group>
+        <key>DJControlInstinctP8.browserButton</key>
+        <description>Browser Button</description>
+        <status>0x90</status>
+        <midino>0x2B</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>DJControlInstinctP8.scratchToggle</key>
+        <description>Scratch Mode Toggle</description>
+        <status>0x90</status>
+        <midino>0x2D</midino>
+        <options><script-binding/></options>
+      </control>
+
+      <!-- Jog Wheels & Pitch -->
+      <control>
+        <group>[Channel1]</group>
+        <key>DJControlInstinctP8.jogWheel</key>
+        <description>Jog Wheel Deck A</description>
+        <status>0xB0</status>
+        <midino>0x30</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>DJControlInstinctP8.pitchAdjust</key>
+        <description>Pitch Deck A (Shift+Jog)</description>
+        <status>0xB0</status>
+        <midino>0x31</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>DJControlInstinctP8.jogWheel</key>
+        <description>Jog Wheel Deck B</description>
+        <status>0xB0</status>
+        <midino>0x32</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>DJControlInstinctP8.pitchAdjust</key>
+        <description>Pitch Deck B (Shift+Jog)</description>
+        <status>0xB0</status>
+        <midino>0x33</midino>
+        <options><script-binding/></options>
+      </control>
+
+      <!-- Mixer: Volume, Crossfader, EQ, Headphones -->
+      <control>
+        <group>[Channel1]</group>
+        <key>volume</key>
+        <description>Volume Fader Deck A</description>
+        <status>0xB0</status>
+        <midino>0x40</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>volume</key>
+        <description>Volume Fader Deck B</description>
+        <status>0xB0</status>
+        <midino>0x42</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>crossfader</key>
+        <description>Crossfader</description>
+        <status>0xB0</status>
+        <midino>0x56</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+        <key>parameter1</key>
+        <description>EQ Low Deck A</description>
+        <status>0xB0</status>
+        <midino>0x44</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+        <key>parameter2</key>
+        <description>EQ Mid Deck A</description>
+        <status>0xB0</status>
+        <midino>0x46</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+        <key>parameter3</key>
+        <description>EQ High Deck A</description>
+        <status>0xB0</status>
+        <midino>0x48</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[EqualizerRack1_[Channel2]_Effect1]</group>
+        <key>parameter1</key>
+        <description>EQ Low Deck B</description>
+        <status>0xB0</status>
+        <midino>0x50</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[EqualizerRack1_[Channel2]_Effect1]</group>
+        <key>parameter2</key>
+        <description>EQ Mid Deck B</description>
+        <status>0xB0</status>
+        <midino>0x52</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[EqualizerRack1_[Channel2]_Effect1]</group>
+        <key>parameter3</key>
+        <description>EQ High Deck B</description>
+        <status>0xB0</status>
+        <midino>0x54</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>pfl</key>
+        <description>Headphone Cue (PFL) Deck A</description>
+        <status>0x90</status>
+        <midino>0x5B</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>pfl</key>
+        <description>Headphone Cue (PFL) Deck B</description>
+        <status>0x90</status>
+        <midino>0x5C</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>DJControlInstinctP8.headphoneGain</key>
+        <description>Headphone Gain Down (-)</description>
+        <status>0x90</status>
+        <midino>0x5D</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>DJControlInstinctP8.headphoneGain</key>
+        <description>Headphone Gain Up (+)</description>
+        <status>0x90</status>
+        <midino>0x5E</midino>
+        <options><script-binding/></options>
+      </control>
+
+      <!-- Loop Knobs & Quick Filter -->
+      <control>
+        <group>[Channel1]</group>
+        <key>DJControlInstinctP8.loopKnob</key>
+        <description>Loop Halve/Double Deck A</description>
+        <status>0xB0</status>
+        <midino>0x34</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>DJControlInstinctP8.quickFilter</key>
+        <description>Quick Filter Deck A (Shift+Loop Knob)</description>
+        <status>0xB0</status>
+        <midino>0x35</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>DJControlInstinctP8.loopToggle</key>
+        <description>Loop Toggle Deck A</description>
+        <status>0x90</status>
+        <midino>0x57</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>DJControlInstinctP8.loopKnob</key>
+        <description>Loop Halve/Double Deck B</description>
+        <status>0xB0</status>
+        <midino>0x36</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>DJControlInstinctP8.quickFilter</key>
+        <description>Quick Filter Deck B (Shift+Loop Knob)</description>
+        <status>0xB0</status>
+        <midino>0x37</midino>
+        <options><script-binding/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>DJControlInstinctP8.loopToggle</key>
+        <description>Loop Toggle Deck B</description>
+        <status>0x90</status>
+        <midino>0x58</midino>
+        <options><script-binding/></options>
+      </control>
+
+      <!-- Mode 1: Loop Pads -->
+      <control>
+        <group>[Channel1]</group>
+        <key>beatloop_1_toggle</key>
+        <description>Loop 1 Beat Deck A (Pad 1)</description>
+        <status>0x90</status>
+        <midino>0x19</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>beatloop_2_toggle</key>
+        <description>Loop 2 Beats Deck A (Pad 2)</description>
+        <status>0x90</status>
+        <midino>0x1A</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>beatloop_4_toggle</key>
+        <description>Loop 4 Beats Deck A (Pad 3)</description>
+        <status>0x90</status>
+        <midino>0x1B</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>beatloop_8_toggle</key>
+        <description>Loop 8 Beats Deck A (Pad 4)</description>
+        <status>0x90</status>
+        <midino>0x1C</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>loop_in</key>
+        <description>Loop In Deck A (Shift+Pad 1)</description>
+        <status>0x90</status>
+        <midino>0x1D</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>loop_out</key>
+        <description>Loop Out Deck A (Shift+Pad 2)</description>
+        <status>0x90</status>
+        <midino>0x1E</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>loop_halve</key>
+        <description>Loop Halve Deck A (Shift+Pad 3)</description>
+        <status>0x90</status>
+        <midino>0x1F</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>loop_double</key>
+        <description>Loop Double Deck A (Shift+Pad 4)</description>
+        <status>0x90</status>
+        <midino>0x20</midino>
+        <options><normal/></options>
+      </control>
+
+      <control>
+        <group>[Channel2]</group>
+        <key>beatloop_1_toggle</key>
+        <description>Loop 1 Beat Deck B (Pad 1)</description>
+        <status>0x90</status>
+        <midino>0x49</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>beatloop_2_toggle</key>
+        <description>Loop 2 Beats Deck B (Pad 2)</description>
+        <status>0x90</status>
+        <midino>0x4A</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>beatloop_4_toggle</key>
+        <description>Loop 4 Beats Deck B (Pad 3)</description>
+        <status>0x90</status>
+        <midino>0x4B</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>beatloop_8_toggle</key>
+        <description>Loop 8 Beats Deck B (Pad 4)</description>
+        <status>0x90</status>
+        <midino>0x4C</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>loop_in</key>
+        <description>Loop In Deck B (Shift+Pad 1)</description>
+        <status>0x90</status>
+        <midino>0x4D</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>loop_out</key>
+        <description>Loop Out Deck B (Shift+Pad 2)</description>
+        <status>0x90</status>
+        <midino>0x4E</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>loop_halve</key>
+        <description>Loop Halve Deck B (Shift+Pad 3)</description>
+        <status>0x90</status>
+        <midino>0x4F</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>loop_double</key>
+        <description>Loop Double Deck B (Shift+Pad 4)</description>
+        <status>0x90</status>
+        <midino>0x50</midino>
+        <options><normal/></options>
+      </control>
+
+      <!-- Mode 2: Effect Pads -->
+      <control>
+        <group>[EffectRack1_EffectUnit1_Effect1]</group>
+        <key>enabled</key>
+        <description>FX1 Toggle Deck A</description>
+        <status>0x90</status>
+        <midino>0x09</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[EffectRack1_EffectUnit1_Effect2]</group>
+        <key>enabled</key>
+        <description>FX2 Toggle Deck A</description>
+        <status>0x90</status>
+        <midino>0x0A</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[EffectRack1_EffectUnit1_Effect3]</group>
+        <key>enabled</key>
+        <description>FX3 Toggle Deck A</description>
+        <status>0x90</status>
+        <midino>0x0B</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[EffectRack1_EffectUnit1]</group>
+        <key>group_[Channel1]_enable</key>
+        <description>FX Unit 1 Enable Deck A</description>
+        <status>0x90</status>
+        <midino>0x0C</midino>
+        <options><normal/></options>
+      </control>
+
+      <control>
+        <group>[EffectRack1_EffectUnit2_Effect1]</group>
+        <key>enabled</key>
+        <description>FX1 Toggle Deck B</description>
+        <status>0x90</status>
+        <midino>0x39</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[EffectRack1_EffectUnit2_Effect2]</group>
+        <key>enabled</key>
+        <description>FX2 Toggle Deck B</description>
+        <status>0x90</status>
+        <midino>0x3A</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[EffectRack1_EffectUnit2_Effect3]</group>
+        <key>enabled</key>
+        <description>FX3 Toggle Deck B</description>
+        <status>0x90</status>
+        <midino>0x3B</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[EffectRack1_EffectUnit2]</group>
+        <key>group_[Channel2]_enable</key>
+        <description>FX Unit 2 Enable Deck B</description>
+        <status>0x90</status>
+        <midino>0x3C</midino>
+        <options><normal/></options>
+      </control>
+
+      <!-- Mode 3: Sampler Pads -->
+      <control>
+        <group>[Sampler1]</group>
+        <key>cue_gotoandplay</key>
+        <description>Sampler 1 Play (Deck A)</description>
+        <status>0x90</status>
+        <midino>0x11</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Sampler2]</group>
+        <key>cue_gotoandplay</key>
+        <description>Sampler 2 Play (Deck A)</description>
+        <status>0x90</status>
+        <midino>0x12</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Sampler3]</group>
+        <key>cue_gotoandplay</key>
+        <description>Sampler 3 Play (Deck A)</description>
+        <status>0x90</status>
+        <midino>0x13</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Sampler4]</group>
+        <key>cue_gotoandplay</key>
+        <description>Sampler 4 Play (Deck A)</description>
+        <status>0x90</status>
+        <midino>0x14</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Sampler1]</group>
+        <key>cue_gotoandstop</key>
+        <description>Sampler 1 Stop (Deck A Shift)</description>
+        <status>0x90</status>
+        <midino>0x15</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Sampler2]</group>
+        <key>cue_gotoandstop</key>
+        <description>Sampler 2 Stop (Deck A Shift)</description>
+        <status>0x90</status>
+        <midino>0x16</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Sampler3]</group>
+        <key>cue_gotoandstop</key>
+        <description>Sampler 3 Stop (Deck A Shift)</description>
+        <status>0x90</status>
+        <midino>0x17</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Sampler4]</group>
+        <key>cue_gotoandstop</key>
+        <description>Sampler 4 Stop (Deck A Shift)</description>
+        <status>0x90</status>
+        <midino>0x18</midino>
+        <options><normal/></options>
+      </control>
+
+      <control>
+        <group>[Sampler1]</group>
+        <key>cue_gotoandplay</key>
+        <description>Sampler 1 Play (Deck B)</description>
+        <status>0x90</status>
+        <midino>0x41</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Sampler2]</group>
+        <key>cue_gotoandplay</key>
+        <description>Sampler 2 Play (Deck B)</description>
+        <status>0x90</status>
+        <midino>0x42</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Sampler3]</group>
+        <key>cue_gotoandplay</key>
+        <description>Sampler 3 Play (Deck B)</description>
+        <status>0x90</status>
+        <midino>0x43</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Sampler4]</group>
+        <key>cue_gotoandplay</key>
+        <description>Sampler 4 Play (Deck B)</description>
+        <status>0x90</status>
+        <midino>0x44</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Sampler1]</group>
+        <key>cue_gotoandstop</key>
+        <description>Sampler 1 Stop (Deck B Shift)</description>
+        <status>0x90</status>
+        <midino>0x45</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Sampler2]</group>
+        <key>cue_gotoandstop</key>
+        <description>Sampler 2 Stop (Deck B Shift)</description>
+        <status>0x90</status>
+        <midino>0x46</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Sampler3]</group>
+        <key>cue_gotoandstop</key>
+        <description>Sampler 3 Stop (Deck B Shift)</description>
+        <status>0x90</status>
+        <midino>0x47</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Sampler4]</group>
+        <key>cue_gotoandstop</key>
+        <description>Sampler 4 Stop (Deck B Shift)</description>
+        <status>0x90</status>
+        <midino>0x48</midino>
+        <options><normal/></options>
+      </control>
+
+      <!-- Mode 4: Hotcue Pads -->
+      <control>
+        <group>[Channel1]</group>
+        <key>hotcue_1_activate</key>
+        <description>Hotcue 1 Deck A</description>
+        <status>0x90</status>
+        <midino>0x01</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>hotcue_2_activate</key>
+        <description>Hotcue 2 Deck A</description>
+        <status>0x90</status>
+        <midino>0x02</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>hotcue_3_activate</key>
+        <description>Hotcue 3 Deck A</description>
+        <status>0x90</status>
+        <midino>0x03</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>hotcue_4_activate</key>
+        <description>Hotcue 4 Deck A</description>
+        <status>0x90</status>
+        <midino>0x04</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>hotcue_1_clear</key>
+        <description>Clear Hotcue 1 Deck A</description>
+        <status>0x90</status>
+        <midino>0x05</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>hotcue_2_clear</key>
+        <description>Clear Hotcue 2 Deck A</description>
+        <status>0x90</status>
+        <midino>0x06</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>hotcue_3_clear</key>
+        <description>Clear Hotcue 3 Deck A</description>
+        <status>0x90</status>
+        <midino>0x07</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>hotcue_4_clear</key>
+        <description>Clear Hotcue 4 Deck A</description>
+        <status>0x90</status>
+        <midino>0x08</midino>
+        <options><normal/></options>
+      </control>
+
+      <control>
+        <group>[Channel2]</group>
+        <key>hotcue_1_activate</key>
+        <description>Hotcue 1 Deck B</description>
+        <status>0x90</status>
+        <midino>0x31</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>hotcue_2_activate</key>
+        <description>Hotcue 2 Deck B</description>
+        <status>0x90</status>
+        <midino>0x32</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>hotcue_3_activate</key>
+        <description>Hotcue 3 Deck B</description>
+        <status>0x90</status>
+        <midino>0x33</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>hotcue_4_activate</key>
+        <description>Hotcue 4 Deck B</description>
+        <status>0x90</status>
+        <midino>0x34</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>hotcue_1_clear</key>
+        <description>Clear Hotcue 1 Deck B</description>
+        <status>0x90</status>
+        <midino>0x35</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>hotcue_2_clear</key>
+        <description>Clear Hotcue 2 Deck B</description>
+        <status>0x90</status>
+        <midino>0x36</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>hotcue_3_clear</key>
+        <description>Clear Hotcue 3 Deck B</description>
+        <status>0x90</status>
+        <midino>0x37</midino>
+        <options><normal/></options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>hotcue_4_clear</key>
+        <description>Clear Hotcue 4 Deck B</description>
+        <status>0x90</status>
+        <midino>0x38</midino>
+        <options><normal/></options>
+      </control>
+    </controls>
+  </controller>
+</MixxxControllerPreset>
