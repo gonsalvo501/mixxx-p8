@@ -105,10 +105,11 @@ if (-not $mixxxExe) {
 
 # 3. Instalar archivos del mapeo MIDI en %LOCALAPPDATA%\Mixxx\controllers
 Write-Host "[3/5] Instalando mapeo MIDI de Hercules DJControl Instinct P8..." -ForegroundColor Cyan
-$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$sourceControllers = Join-Path $scriptDir "controllers"
+$scriptDir = if ($PSScriptRoot) { $PSScriptRoot } elseif ($MyInvocation.MyCommand.Path) { Split-Path -Parent $MyInvocation.MyCommand.Path } else { "" }
+$sourceControllers = if ($scriptDir) { Join-Path $scriptDir "controllers" } else { "" }
 $mixxxUserDir = Join-Path $env:LOCALAPPDATA "Mixxx"
 $targetControllers = Join-Path $mixxxUserDir "controllers"
+$rawBaseUrl = "https://raw.githubusercontent.com/sanjurjogon-crypto/hercules-instinct-p8-mixxx-installer/main/controllers"
 
 if (-not (Test-Path $targetControllers)) {
     New-Item -ItemType Directory -Path $targetControllers -Force | Out-Null
@@ -120,14 +121,16 @@ $mappingFiles = @(
 )
 
 foreach ($file in $mappingFiles) {
-    $src = Join-Path $sourceControllers $file
     $dst = Join-Path $targetControllers $file
-    if (-not (Test-Path $src)) {
-        Show-ErrorDialog -Title "Archivo faltante" -Message "No se encontró el archivo requerido: $src"
-        exit 1
+    $src = if ($sourceControllers) { Join-Path $sourceControllers $file } else { "" }
+    if ($src -and (Test-Path $src)) {
+        Copy-Item -Path $src -Destination $dst -Force
+        Write-Host "  -> Copiado: $file" -ForegroundColor Green
+    } else {
+        $url = "$rawBaseUrl/$([Uri]::EscapeDataString($file))"
+        Invoke-WebRequest -Uri $url -OutFile $dst -UseBasicParsing
+        Write-Host "  -> Descargado desde GitHub: $file" -ForegroundColor Green
     }
-    Copy-Item -Path $src -Destination $dst -Force
-    Write-Host "  -> Copiado: $file" -ForegroundColor Green
 }
 
 # 4. Pre-configurar mixxx.cfg para habilitar el controlador automáticamente
