@@ -2,9 +2,9 @@
 
 Instalador automático en un clic para **Windows 10 / 11** que instala **Mixxx** (alternativa libre y gratuita a VirtualDJ) y deja configurado el mapeo completo para la mesa **Hercules DJControl Instinct P8**.
 
-## Instalación en una línea (PowerShell)
+## Instalación o reparación en una línea (PowerShell)
 
-Abre **PowerShell** en Windows, pega esta línea y pulsa **"Sí"** en la ventana que aparece:
+Sirve tanto para **instalar desde cero** como para **reparar** una instalación previa si la mesa no conecta o falla el sonido. Abre **PowerShell** en Windows, pega esta línea y pulsa **"Sí"** en la ventana que aparece:
 
 ```powershell
 irm https://raw.githubusercontent.com/sanjurjogon-crypto/hercules-instinct-p8-mixxx-installer/main/instalar.ps1 | iex

@@ -192,15 +192,15 @@ function Set-MixxxCfgSection {
 }
 
 Write-Host "==================================================================" -ForegroundColor Cyan
-Write-Host " Instalador Automático: Mixxx + Hercules DJControl Instinct P8" -ForegroundColor Cyan
+Write-Host " Instalador / Reparador: Mixxx + Hercules DJControl Instinct P8" -ForegroundColor Cyan
 Write-Host "==================================================================" -ForegroundColor Cyan
 
 if (-not $AutoYes) {
     $confirmed = Show-ConfirmDialog `
-        -Title "Instalador Hercules DJControl Instinct P8" `
-        -Message "¿Deseas comprobar e instalar automáticamente todo lo necesario (dependencias, Mixxx, mapeo MIDI, audio WASAPI y configuración) para tu Hercules DJControl Instinct P8?"
+        -Title "Instalar o Reparar - Hercules DJControl Instinct P8" `
+        -Message "¿Deseas instalar o reparar automáticamente Mixxx, el mapeo MIDI y el sonido WASAPI para tu Hercules DJControl Instinct P8?"
     if (-not $confirmed) {
-        Write-Host "Instalación cancelada por el usuario." -ForegroundColor Yellow
+        Write-Host "Operación cancelada por el usuario." -ForegroundColor Yellow
         exit 0
     }
 }
@@ -250,11 +250,20 @@ $mixxxPaths = @(
     "$env:LOCALAPPDATA\Programs\Mixxx\mixxx.exe"
 )
 $mixxxExe = $mixxxPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
-
+$mixxxHealthy = $false
 if ($mixxxExe) {
-    Write-Host "  -> [OK] Mixxx ya instalado en: $mixxxExe" -ForegroundColor Green
+    $mixxxDir = Split-Path -Parent $mixxxExe
+    $mixxxHealthy = (Test-Path (Join-Path $mixxxDir "Qt6Core.dll")) -or (Test-Path (Join-Path $mixxxDir "Qt5Core.dll"))
+}
+
+if ($mixxxExe -and $mixxxHealthy) {
+    Write-Host "  -> [OK] Mixxx ya instalado e íntegro en: $mixxxExe" -ForegroundColor Green
 } else {
-    Write-Host "  -> Mixxx no está instalado. Instalando automáticamente..." -ForegroundColor Yellow
+    if ($mixxxExe -and -not $mixxxHealthy) {
+        Write-Host "  -> Instalación de Mixxx incompleta detectada. Reparando..." -ForegroundColor Yellow
+    } else {
+        Write-Host "  -> Mixxx no está instalado. Instalando automáticamente..." -ForegroundColor Yellow
+    }
     $mixxxDone = $false
     if ($winget) {
         & winget install --id Mixxx.Mixxx --exact --accept-package-agreements --accept-source-agreements --disable-interactivity --silent
@@ -420,5 +429,5 @@ if ($mixxxExe -and (Test-Path $mixxxExe)) {
 }
 
 Show-InfoDialog `
-    -Title "Instalación completada" `
-    -Message "¡Todo listo!`n`n- Visual C++ Redistributable x64: OK`n- Mixxx: OK`n- Mapeo Hercules DJControl Instinct P8: OK ($controlCount controles)`n- [Controller] + [ControllerPreset] en mixxx.cfg: OK`n- $deviceMsg`n- $audioMsg"
+    -Title "Instalación / Reparación completada" `
+    -Message "¡Todo listo y reparado!`n`n- Visual C++ Redistributable x64: OK`n- Mixxx: OK`n- Mapeo Hercules DJControl Instinct P8: OK ($controlCount controles)`n- [Controller] + [ControllerPreset] en mixxx.cfg: OK (reparado)`n- $deviceMsg`n- $audioMsg"
