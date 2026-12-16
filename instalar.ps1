@@ -70,6 +70,127 @@ function Show-ErrorDialog {
     } catch { }
 }
 
+function Get-ConnectedMidiInNames {
+    try {
+        if (-not ([System.Management.Automation.PSTypeName]'WinMM.MidiHelper').Type) {
+            Add-Type -TypeDefinition @"
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+
+namespace WinMM {
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    public struct MIDIINCAPS {
+        public ushort wMid;
+        public ushort wPid;
+        public uint vDriverVersion;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+        public string szPname;
+        public uint dwSupport;
+    }
+
+    public static class MidiHelper {
+        [DllImport("winmm.dll")]
+        private static extern uint midiInGetNumDevs();
+
+        [DllImport("winmm.dll", CharSet = CharSet.Unicode)]
+        private static extern uint midiInGetDevCaps(UIntPtr uDeviceID, out MIDIINCAPS lpMidiInCaps, uint cbMidiInCaps);
+
+        public static string[] GetMidiInDeviceNames() {
+            var list = new List<string>();
+            uint count = midiInGetNumDevs();
+            uint size = (uint)Marshal.SizeOf(typeof(MIDIINCAPS));
+            for (uint i = 0; i < count; i++) {
+                MIDIINCAPS caps;
+                if (midiInGetDevCaps((UIntPtr)i, out caps, size) == 0 && !string.IsNullOrEmpty(caps.szPname)) {
+                    list.Add(caps.szPname);
+                }
+            }
+            return list.ToArray();
+        }
+    }
+}
+"@ -ErrorAction Stop
+        }
+        return [WinMM.MidiHelper]::GetMidiInDeviceNames()
+    } catch {
+        return @()
+    }
+}
+
+function Set-MixxxCfgSection {
+    param(
+        [string]$CfgPath,
+        [hashtable]$Sections
+    )
+
+    if (Test-Path $CfgPath) {
+        Copy-Item -Path $CfgPath -Destination "$CfgPath.bak" -Force
+        $lines = Get-Content -Path $CfgPath -Encoding UTF8
+    } else {
+        $lines = @()
+    }
+
+    $result = New-Object System.Collections.Generic.List[string]
+    $currentSection = $null
+    $seenSections = @{}
+    $writtenKeys = @{}
+
+    foreach ($line in $lines) {
+        if ($line -match '^\[(.+)\]\s*$') {
+            if ($currentSection -and $Sections.ContainsKey($currentSection)) {
+                foreach ($k in $Sections[$currentSection].Keys) {
+                    if (-not $writtenKeys[$currentSection].ContainsKey($k)) {
+                        $result.Add("$k $($Sections[$currentSection][$k])")
+                        $writtenKeys[$currentSection][$k] = $true
+                    }
+                }
+            }
+            $currentSection = $matches[1]
+            if ($Sections.ContainsKey($currentSection)) {
+                $seenSections[$currentSection] = $true
+                if (-not $writtenKeys.ContainsKey($currentSection)) {
+                    $writtenKeys[$currentSection] = @{}
+                }
+            }
+            $result.Add($line)
+        } elseif ($currentSection -and $Sections.ContainsKey($currentSection) -and $line -match '^([^\s=]+)(?:\s+|=)(.*)$') {
+            $keyName = $matches[1].Trim()
+            if ($Sections[$currentSection].ContainsKey($keyName)) {
+                $result.Add("$keyName $($Sections[$currentSection][$keyName])")
+                $writtenKeys[$currentSection][$keyName] = $true
+            } else {
+                $result.Add($line)
+            }
+        } else {
+            $result.Add($line)
+        }
+    }
+
+    if ($currentSection -and $Sections.ContainsKey($currentSection)) {
+        foreach ($k in $Sections[$currentSection].Keys) {
+            if (-not $writtenKeys[$currentSection].ContainsKey($k)) {
+                $result.Add("$k $($Sections[$currentSection][$k])")
+                $writtenKeys[$currentSection][$k] = $true
+            }
+        }
+    }
+
+    foreach ($sec in $Sections.Keys) {
+        if (-not $seenSections.ContainsKey($sec)) {
+            if ($result.Count -gt 0 -and $result[$result.Count - 1] -ne "") {
+                $result.Add("")
+            }
+            $result.Add("[$sec]")
+            foreach ($k in $Sections[$sec].Keys) {
+                $result.Add("$k $($Sections[$sec][$k])")
+            }
+        }
+    }
+
+    $result | Set-Content -Path $CfgPath -Encoding UTF8
+}
+
 Write-Host "==================================================================" -ForegroundColor Cyan
 Write-Host " Instalador Automático: Mixxx + Hercules DJControl Instinct P8" -ForegroundColor Cyan
 Write-Host "==================================================================" -ForegroundColor Cyan
@@ -77,7 +198,7 @@ Write-Host "==================================================================" 
 if (-not $AutoYes) {
     $confirmed = Show-ConfirmDialog `
         -Title "Instalador Hercules DJControl Instinct P8" `
-        -Message "¿Deseas comprobar e instalar automáticamente todo lo necesario (dependencias, Mixxx, mapeo MIDI y configuración) para tu Hercules DJControl Instinct P8?"
+        -Message "¿Deseas comprobar e instalar automáticamente todo lo necesario (dependencias, Mixxx, mapeo MIDI, audio WASAPI y configuración) para tu Hercules DJControl Instinct P8?"
     if (-not $confirmed) {
         Write-Host "Instalación cancelada por el usuario." -ForegroundColor Yellow
         exit 0
@@ -194,8 +315,9 @@ foreach ($file in $mappingFiles) {
     }
 }
 
+$xmlDst = Join-Path $targetControllers "Hercules DJControl Instinct P8.midi.xml"
 try {
-    [xml]$xmlCheck = Get-Content (Join-Path $targetControllers "Hercules DJControl Instinct P8.midi.xml") -Encoding UTF8
+    [xml]$xmlCheck = Get-Content $xmlDst -Encoding UTF8
     $controlCount = $xmlCheck.MixxxControllerPreset.controller.controls.control.Count
     Write-Host "  -> [OK] Mapeo XML verificado ($controlCount controles)." -ForegroundColor Green
 } catch {
@@ -203,93 +325,82 @@ try {
     exit 1
 }
 
-# 5. Pre-configurar mixxx.cfg para habilitar el controlador automáticamente
-Write-Host "[5/6] Configurando mixxx.cfg..." -ForegroundColor Cyan
+# 5. Pre-configurar mixxx.cfg ([Controller] y [ControllerPreset] con formato Mixxx 'Clave Valor')
+Write-Host "[5/6] Configurando mixxx.cfg ([Controller] y [ControllerPreset])..." -ForegroundColor Cyan
 $mixxxCfgPath = Join-Path $mixxxUserDir "mixxx.cfg"
-if (Test-Path $mixxxCfgPath) {
-    Copy-Item -Path $mixxxCfgPath -Destination "$mixxxCfgPath.bak" -Force
-    $cfgLines = Get-Content -Path $mixxxCfgPath -Encoding UTF8
-} else {
-    $cfgLines = @()
+$xmlForwardPath = $xmlDst -replace '\\', '/'
+
+$midiNames = Get-ConnectedMidiInNames
+$detectedMidi = $midiNames | Where-Object { $_ -match "Instinct" -or $_ -match "Hercules" }
+
+$candidateDeviceNames = @(
+    "DJControl Instinct P8",
+    "Hercules DJControl Instinct P8",
+    "DJControl Instinct P8 MIDI",
+    "DJ Control Instinct P8"
+)
+if ($detectedMidi) {
+    $candidateDeviceNames = @($detectedMidi) + $candidateDeviceNames | Select-Object -Unique
+    Write-Host "  -> [OK] Puerto MIDI detectado en Windows: $($detectedMidi -join ', ')" -ForegroundColor Green
 }
 
-$controllerKeys = @{
-    "DJControl_Instinct_P8" = "1"
-    "Hercules_DJControl_Instinct_P8" = "1"
+$controllerSection = @{}
+$presetSection = @{}
+foreach ($devName in $candidateDeviceNames) {
+    $sanitized = $devName.Replace(" ", "_").Replace("/", "_").Replace("\", "_")
+    $controllerSection[$sanitized] = "1"
+    $presetSection[$sanitized] = $xmlForwardPath
 }
 
-$newLines = New-Object System.Collections.Generic.List[string]
-$inControllerSection = $false
-$foundControllerSection = $false
-$keysWritten = @{}
+Set-MixxxCfgSection -CfgPath $mixxxCfgPath -Sections @{
+    "Controller" = $controllerSection
+    "ControllerPreset" = $presetSection
+}
+Write-Host "  -> [OK] Controlador y mapeo asignados automáticamente en mixxx.cfg" -ForegroundColor Green
 
-foreach ($line in $cfgLines) {
-    if ($line -match '^\[(.+)\]\s*$') {
-        if ($inControllerSection) {
-            foreach ($k in $controllerKeys.Keys) {
-                if (-not $keysWritten.ContainsKey($k)) {
-                    $newLines.Add("$k=$($controllerKeys[$k])")
-                    $keysWritten[$k] = $true
-                }
-            }
-        }
-        $inControllerSection = ($matches[1] -eq "Controller")
-        if ($inControllerSection) { $foundControllerSection = $true }
-        $newLines.Add($line)
-    } elseif ($inControllerSection -and $line -match '^([^=]+)=') {
-        $keyName = $matches[1].Trim()
-        if ($controllerKeys.ContainsKey($keyName)) {
-            $newLines.Add("$keyName=$($controllerKeys[$keyName])")
-            $keysWritten[$keyName] = $true
-        } else {
-            $newLines.Add($line)
-        }
-    } else {
-        $newLines.Add($line)
-    }
+# 6. Configurar audio (WASAPI 20 ms, evitando DirectSound a 5 ms que causa cortes)
+Write-Host "[6/6] Configurando hardware de sonido (WASAPI)..." -ForegroundColor Cyan
+$soundConfigPath = Join-Path $mixxxUserDir "soundconfig.xml"
+if (Test-Path $soundConfigPath) {
+    Copy-Item -Path $soundConfigPath -Destination "$soundConfigPath.bak" -Force
 }
 
-if ($inControllerSection) {
-    foreach ($k in $controllerKeys.Keys) {
-        if (-not $keysWritten.ContainsKey($k)) {
-            $newLines.Add("$k=$($controllerKeys[$k])")
-            $keysWritten[$k] = $true
-        }
-    }
+$p8Sound = Get-CimInstance Win32_SoundDevice -ErrorAction SilentlyContinue | Where-Object {
+    $_.Name -match "Instinct P8" -or $_.Name -match "DJControl Instinct"
 }
-
-if (-not $foundControllerSection) {
-    if ($newLines.Count -gt 0) { $newLines.Add("") }
-    $newLines.Add("[Controller]")
-    foreach ($k in $controllerKeys.Keys) {
-        $newLines.Add("$k=$($controllerKeys[$k])")
-    }
-}
-
-$newLines | Set-Content -Path $mixxxCfgPath -Encoding UTF8
-Write-Host "  -> [OK] Controlador pre-habilitado en mixxx.cfg" -ForegroundColor Green
-
-# 6. Comprobar mesa USB y drivers Hercules
-Write-Host "[6/6] Comprobando mesa USB y controladores de audio..." -ForegroundColor Cyan
-$p8Device = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object {
+$p8Pnp = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object {
     $_.FriendlyName -match "Instinct P8" -or $_.FriendlyName -match "DJControl Instinct"
 }
-$herculesDriver = Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue | Where-Object {
-    $_.Manufacturer -match "Guillemot|Hercules" -or $_.DeviceName -match "Instinct P8"
+
+if ($p8Sound) {
+    $audioName = ($p8Sound | Select-Object -First 1).Name
+    $soundXml = @"
+<!DOCTYPE SoundManagerConfig>
+<SoundManagerConfig api="Windows WASAPI" deck_count="4" force_network_clock="0" latency="20" samplerate="44100" sync_buffers="2">
+ <SoundDevice name="$audioName">
+  <output channel="0" channel_count="2" index="0" type="Master"/>
+  <output channel="2" channel_count="2" index="0" type="Headphones"/>
+ </SoundDevice>
+</SoundManagerConfig>
+"@
+    $soundXml | Set-Content -Path $soundConfigPath -Encoding UTF8
+    Write-Host "  -> [OK] Audio WASAPI 4 canales configurado para: $audioName (Master 1-2 / Auriculares 3-4)" -ForegroundColor Green
+    $audioMsg = "Audio configurado automáticamente en WASAPI (4 canales) para '$audioName'."
+} else {
+    $soundXml = @"
+<!DOCTYPE SoundManagerConfig>
+<SoundManagerConfig api="Windows WASAPI" deck_count="4" force_network_clock="0" latency="20" samplerate="44100" sync_buffers="2">
+</SoundManagerConfig>
+"@
+    $soundXml | Set-Content -Path $soundConfigPath -Encoding UTF8
+    Write-Host "  -> [AVISO] La mesa no está conectada por USB ahora mismo. Se dejó WASAPI (20 ms) activado." -ForegroundColor Yellow
+    $audioMsg = "Mesa no conectada ahora. Conéctala por USB y en Mixxx > Preferencias > Hardware de sonido elige 'Windows WASAPI' y 'DJControl Instinct P8' (Canales 1-2 Master, 3-4 Auriculares)."
 }
 
-$deviceMsg = if ($p8Device) {
-    Write-Host "  -> [OK] Mesa detectada: $($p8Device.FriendlyName -join ', ')" -ForegroundColor Green
-    "Mesa detectada por USB: $($p8Device.FriendlyName -join ', ')"
+$deviceMsg = if ($p8Pnp -or $detectedMidi) {
+    "Mesa detectada por USB: $((@($p8Pnp.FriendlyName) + @($detectedMidi) | Where-Object { $_ } | Select-Object -Unique) -join ', ')"
 } else {
-    Write-Host "  -> [AVISO] Mesa no conectada ahora (conéctala por USB al abrir Mixxx)." -ForegroundColor Yellow
-    "Mesa no conectada ahora (conéctala por USB cuando quieras usarla)."
-}
-
-if ($herculesDriver) {
-    Write-Host "  -> [OK] Driver Hercules/USB Audio detectado." -ForegroundColor Green
-} else {
-    Write-Host "  -> [INFO] Usando driver nativo USB Audio/MIDI de Windows 10/11 (funcional sin descargas extra)." -ForegroundColor Gray
+    "Mesa no detectada por USB ahora (conéctala antes o al abrir Mixxx)."
 }
 
 # Iniciar Mixxx sin volcar logs internos en la consola de PowerShell
@@ -300,4 +411,4 @@ if ($mixxxExe -and (Test-Path $mixxxExe)) {
 
 Show-InfoDialog `
     -Title "Instalación completada" `
-    -Message "¡Todo listo!`n`n- Visual C++ Redistributable x64: OK`n- Mixxx: OK`n- Mapeo Hercules DJControl Instinct P8: OK ($controlCount controles)`n- $deviceMsg`n`nEn Mixxx > Preferencias > Hardware de sonido selecciona 'DJControl Instinct P8' (Canales 1-2 Master y 3-4 Auriculares)."
+    -Message "¡Todo listo!`n`n- Visual C++ Redistributable x64: OK`n- Mixxx: OK`n- Mapeo Hercules DJControl Instinct P8: OK ($controlCount controles)`n- [Controller] + [ControllerPreset] en mixxx.cfg: OK`n- $deviceMsg`n- $audioMsg"
