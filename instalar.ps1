@@ -365,27 +365,37 @@ if (Test-Path $soundConfigPath) {
     Copy-Item -Path $soundConfigPath -Destination "$soundConfigPath.bak" -Force
 }
 
-$p8Sound = Get-CimInstance Win32_SoundDevice -ErrorAction SilentlyContinue | Where-Object {
-    $_.Name -match "Instinct P8" -or $_.Name -match "DJControl Instinct"
+$p8Endpoint = Get-PnpDevice -Class AudioEndpoint -Status OK -ErrorAction SilentlyContinue | Where-Object {
+    $_.InstanceId -match '\{0\.0\.0\.' -and ($_.FriendlyName -match "Instinct P8" -or $_.FriendlyName -match "DJControl Instinct")
+} | Select-Object -First 1
+
+$p8Sound = if ($p8Endpoint) {
+    $p8Endpoint.FriendlyName
+} else {
+    $sd = Get-CimInstance Win32_SoundDevice -ErrorAction SilentlyContinue | Where-Object {
+        $_.Name -match "Instinct P8" -or $_.Name -match "DJControl Instinct"
+    } | Select-Object -First 1
+    if ($sd) { $sd.Name } else { $null }
 }
+
 $p8Pnp = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object {
     $_.FriendlyName -match "Instinct P8" -or $_.FriendlyName -match "DJControl Instinct"
 }
 
 if ($p8Sound) {
-    $audioName = ($p8Sound | Select-Object -First 1).Name
+    $audioNameXml = [System.Security.SecurityElement]::Escape($p8Sound)
     $soundXml = @"
 <!DOCTYPE SoundManagerConfig>
 <SoundManagerConfig api="Windows WASAPI" deck_count="4" force_network_clock="0" latency="20" samplerate="44100" sync_buffers="2">
- <SoundDevice name="$audioName">
+ <SoundDevice name="$audioNameXml">
   <output channel="0" channel_count="2" index="0" type="Master"/>
   <output channel="2" channel_count="2" index="0" type="Headphones"/>
  </SoundDevice>
 </SoundManagerConfig>
 "@
     $soundXml | Set-Content -Path $soundConfigPath -Encoding UTF8
-    Write-Host "  -> [OK] Audio WASAPI 4 canales configurado para: $audioName (Master 1-2 / Auriculares 3-4)" -ForegroundColor Green
-    $audioMsg = "Audio configurado automáticamente en WASAPI (4 canales) para '$audioName'."
+    Write-Host "  -> [OK] Audio WASAPI 4 canales configurado para: $p8Sound (Master 1-2 / Auriculares 3-4)" -ForegroundColor Green
+    $audioMsg = "Audio configurado automáticamente en WASAPI (4 canales) para '$p8Sound'."
 } else {
     $soundXml = @"
 <!DOCTYPE SoundManagerConfig>
