@@ -295,7 +295,7 @@ $scriptDir = if ($PSScriptRoot) { $PSScriptRoot } elseif ($MyInvocation.MyComman
 $sourceControllers = if ($scriptDir) { Join-Path $scriptDir "controllers" } else { "" }
 $mixxxUserDir = Join-Path $env:LOCALAPPDATA "Mixxx"
 $targetControllers = Join-Path $mixxxUserDir "controllers"
-$rawBaseUrl = "https://raw.githubusercontent.com/gonsalvo501/hercules-instinct-p8-mixxx-installer/main/controllers"
+$rawBaseUrl = "https://raw.githubusercontent.com/gonsalvo501/mixxx-p8/main/controllers"
 
 if (-not (Test-Path $targetControllers)) {
     New-Item -ItemType Directory -Path $targetControllers -Force | Out-Null
