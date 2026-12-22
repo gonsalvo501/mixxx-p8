@@ -7,7 +7,7 @@ Instalador automático en un clic para **Windows 10 / 11** que instala **Mixxx**
 Sirve tanto para **instalar desde cero** como para **reparar** una instalación previa si la mesa no conecta o falla el sonido. Abre **PowerShell** en Windows, pega esta línea y pulsa **"Sí"** en la ventana que aparece:
 
 ```powershell
-irm https://raw.githubusercontent.com/sanjurjogon-crypto/hercules-instinct-p8-mixxx-installer/main/instalar.ps1 | iex
+irm https://raw.githubusercontent.com/gonsalvo501/hercules-instinct-p8-mixxx-installer/main/instalar.ps1 | iex
 ```
 
 *(O si prefieres descargar el repositorio completo, descomprime el ZIP y haz doble clic en **`Instalar.bat`**).*
